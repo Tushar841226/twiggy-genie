@@ -265,12 +265,17 @@ router.post(
       });
 
     } catch (error) {
-      console.error(
-        "Chat API error:",
-        error instanceof Error
-          ? error.name
-          : "Unknown error"
-      );
+      const apiError = error as {
+        name?: string;
+        status?: number;
+        code?: string | number;
+      };
+
+console.error("Chat API error:", {
+  name: apiError?.name ?? "Unknown error",
+  status: apiError?.status ?? null,
+  code: apiError?.code ?? null,
+});
 
       return res.status(500).json({
         status: "error",

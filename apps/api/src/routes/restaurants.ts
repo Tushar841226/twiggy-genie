@@ -5,6 +5,10 @@ import Dish from "../models/Dish.js";
 import User from "../models/User.js";
 import { authenticate } from "../middleware/auth.js";
 import type { AuthRequest } from "../middleware/auth.js";
+import {
+  normalizeAllergens,
+  getUnsupportedAllergens,
+} from "../utils/allergens.js";
 
 const router = Router();
 
@@ -15,6 +19,15 @@ router.get("/", authenticate, async (req: AuthRequest, res: Response) => {
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
+    const unsupportedAllergens =
+  getUnsupportedAllergens(user.allergens);
+
+if (unsupportedAllergens.length > 0) {
+  return res.status(400).json({
+    error: "Cannot verify requested allergen restrictions",
+    unsupportedAllergens,
+  });
+}
 
     const { cuisine, minRating } = req.query;
 
@@ -40,9 +53,11 @@ router.get("/", authenticate, async (req: AuthRequest, res: Response) => {
     }
 
     const dishFilter: Record<string, any> = {
-      price: { $lte: user.budget },
-      allergens: { $nin: user.allergens },
-    };
+  price: { $lte: user.budget - 30 },
+  allergens: {
+    $nin: normalizeAllergens(user.allergens),
+  },
+};
 
     if (user.diet === "veg") {
       dishFilter.veg_type = "veg";

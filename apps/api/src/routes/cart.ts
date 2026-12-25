@@ -7,6 +7,10 @@ import User from "../models/User.js";
 import Restaurant from "../models/Restaurant.js";
 import { authenticate } from "../middleware/auth.js";
 import type { AuthRequest } from "../middleware/auth.js";
+import {
+  getRestrictedAllergens,
+  getUnsupportedAllergens,
+} from "../utils/allergens.js";
 
 const router = Router();
 
@@ -38,6 +42,15 @@ router.post(
           error: "User not found",
         });
       }
+      const unsupportedAllergens =
+  getUnsupportedAllergens(user.allergens);
+
+if (unsupportedAllergens.length > 0) {
+  return res.status(400).json({
+    error: "Cannot verify requested allergen restrictions",
+    unsupportedAllergens,
+  });
+}
 
       const dish = await Dish.findOne({
         id: dishId,
@@ -67,22 +80,17 @@ router.post(
       }
 
       // Allergen safety check
-      const blockedAllergens = user.allergens.map(
-        (a) => a.trim().toLowerCase()
-      );
+const restrictedAllergens = getRestrictedAllergens(
+  dish.allergens,
+  user.allergens
+);
 
-      const hasAllergen = dish.allergens.some(
-        (a) => blockedAllergens.includes(
-          a.trim().toLowerCase()
-        )
-      );
-
-      if (hasAllergen) {
-        return res.status(400).json({
-          error: "Dish contains restricted allergens",
-        });
-      }
-
+if (restrictedAllergens.length > 0) {
+  return res.status(400).json({
+    error: "Dish contains restricted allergens",
+    restrictedAllergens,
+  });
+}
       // Dietary safety checks
       if (
         user.diet === "veg" &&
@@ -157,16 +165,22 @@ router.post(
       }
 
       const newTotal =
-        currentTotal + dish.price * quantity;
+  currentTotal + dish.price * quantity;
 
-      // Budget guardrail
-      if (newTotal > user.budget) {
-        return res.status(400).json({
-          error: "Cart exceeds user budget",
-          budget: user.budget,
-          attemptedTotal: newTotal,
-        });
-      }
+const deliveryFee = 30;
+
+const estimatedTotal =
+  newTotal + deliveryFee;
+
+// Budget guardrail including delivery
+if (estimatedTotal > user.budget) {
+  return res.status(400).json({
+    error: "Cart exceeds user budget including delivery",
+    budget: user.budget,
+    attemptedTotal: estimatedTotal,
+    deliveryFee,
+  });
+}
 
       const existingItem = cart.items.find(
         (item) => item.dishId === dishId
@@ -190,12 +204,15 @@ router.post(
       await cart.save();
 
       return res.status(200).json({
-        message: "Dish added to cart successfully",
-        cart,
-        total: newTotal,
-        budget: user.budget,
-        remainingBudget: user.budget - newTotal,
-      });
+  message: "Dish added to cart successfully",
+  cart,
+  total: newTotal,
+  subtotal: newTotal,
+  deliveryFee,
+  estimatedTotal,
+  budget: user.budget,
+  remainingBudget: user.budget - estimatedTotal,
+});
 
     } catch (error) {
       console.error("Add to cart error:", error);

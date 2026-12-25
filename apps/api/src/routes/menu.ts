@@ -6,6 +6,10 @@ import Dish from "../models/Dish.js";
 import User from "../models/User.js";
 import { authenticate } from "../middleware/auth.js";
 import type { AuthRequest } from "../middleware/auth.js";
+import {
+  normalizeAllergens,
+  getUnsupportedAllergens,
+} from "../utils/allergens.js";
 
 const router = Router();
 
@@ -36,6 +40,15 @@ router.get(
           error: "User not found",
         });
       }
+      const unsupportedAllergens =
+  getUnsupportedAllergens(user.allergens);
+
+if (unsupportedAllergens.length > 0) {
+  return res.status(400).json({
+    error: "Cannot verify requested allergen restrictions",
+    unsupportedAllergens,
+  });
+}
 
       // Find restaurant
       const restaurant = await Restaurant.findOne({
@@ -58,10 +71,12 @@ router.get(
 
       // Budget and allergen filtering
       const filter: Record<string, any> = {
-        restaurant_id: restaurantId,
-        price: { $lte: user.budget },
-        allergens: { $nin: user.allergens },
-      };
+  restaurant_id: restaurantId,
+  price: { $lte: user.budget - 30 },
+  allergens: {
+    $nin: normalizeAllergens(user.allergens),
+  },
+};
 
       // Dietary filtering
       switch (user.diet) {

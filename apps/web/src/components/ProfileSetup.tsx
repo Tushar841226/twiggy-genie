@@ -47,14 +47,13 @@ const DIETS = [
 ] as const;
 
 const ALLERGENS = [
-  "peanuts",
+  "peanut",
   "dairy",
   "gluten",
   "soy",
-  "eggs",
+  "egg",
   "shellfish",
-  "tree nuts",
-  "sesame",
+  "tree_nut",
 ];
 
 export default function ProfileSetup({

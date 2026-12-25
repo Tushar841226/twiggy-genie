@@ -13,6 +13,10 @@ import Restaurant from "../models/Restaurant.js";
 
 import { authenticate } from "../middleware/auth.js";
 import type { AuthRequest } from "../middleware/auth.js";
+import {
+  getRestrictedAllergens,
+  getUnsupportedAllergens,
+} from "../utils/allergens.js";
 
 import {
   calculateDistance,
@@ -55,6 +59,15 @@ async function buildOrderSummary(
   if (!user) {
     throw new OrderError("User not found", 404);
   }
+  // Unsupported allergen safety check
+const unsupportedAllergens =
+  getUnsupportedAllergens(user.allergens);
+
+if (unsupportedAllergens.length > 0) {
+  throw new OrderError(
+    `Cannot verify requested allergen restrictions: ${unsupportedAllergens.join(", ")}`
+  );
+}
 
   const cart = await Cart.findOne({ userId })
     .session(session ?? null);
@@ -76,9 +89,7 @@ async function buildOrderSummary(
   let subtotal = 0;
   let maxPrepTime = 0;
 
-  const blockedAllergens = user.allergens.map(
-    (a) => a.trim().toLowerCase()
-  );
+  
 
   for (const item of cart.items) {
     const dish = await Dish.findOne({
@@ -98,18 +109,16 @@ async function buildOrderSummary(
       throw new OrderError("Invalid cart quantity");
     }
 
-    // Allergen safety
-    const hasAllergen = dish.allergens.some(
-      (a) => blockedAllergens.includes(
-        a.trim().toLowerCase()
-      )
-    );
+    const restrictedAllergens = getRestrictedAllergens(
+  dish.allergens,
+  user.allergens
+);
 
-    if (hasAllergen) {
-      throw new OrderError(
-        `${dish.name} contains restricted allergens`
-      );
-    }
+if (restrictedAllergens.length > 0) {
+  throw new OrderError(
+    `Dish contains restricted allergens: ${restrictedAllergens.join(", ")}`
+  );
+}
 
     // Dietary safety
     if (
@@ -184,6 +193,7 @@ async function buildOrderSummary(
     maxPrepTime,
     distanceKm
   );
+  
 
   // Fixed delivery fee
   const deliveryFee = 30;

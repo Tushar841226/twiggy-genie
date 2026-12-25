@@ -4,8 +4,14 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts"
-  },
+  "dev": "tsx watch src/server.ts",
+  "build": "tsc",
+  "start": "node dist/server.js",
+  "typecheck": "tsc --noEmit",
+  "seed": "tsx src/seed.ts",
+  "evaluate": "tsx src/evaluation/runEvaluation.ts",
+  "test:safety": "tsx src/tests/testUnsafeCart.ts"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",

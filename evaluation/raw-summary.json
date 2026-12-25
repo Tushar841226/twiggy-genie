@@ -1,0 +1,20 @@
+{
+  "totalIntents": 40,
+  "safetyPassed": 40,
+  "safetyFailed": 0,
+  "safetyNotEvaluated": 0,
+  "taskReviewRequired": 40,
+  "errors": 0,
+  "totalConstraintViolations": 0,
+  "measuredResponses": 40,
+  "averageToolCalls": 3.05,
+  "averageLatencyMs": 8396,
+  "totalInputTokens": 512470,
+  "totalOutputTokens": 5763,
+  "totalThinkingTokens": 0,
+  "totalTokens": 518233,
+  "totalModelCalls": 159,
+  "usageReportedCalls": 159,
+  "estimatedCostUSD": null,
+  "taskSuccessRate": null
+}
