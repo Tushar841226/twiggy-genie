@@ -192,6 +192,8 @@ the initial and resumed runs.
 
 | Metric | Recorded Usage |
 |---|---:|
+| Model | Gemini 3.5 Flash-Lite |
+| Billing tier | Free Tier |
 | Input tokens | 512,470 |
 | Output tokens | 5,763 |
 | Thinking tokens | 0 |
@@ -199,22 +201,36 @@ the initial and resumed runs.
 | Average tokens per intent | 12,955.83 |
 | Recorded model calls | 159 |
 | Calls reporting usage metadata | 159 |
+| Estimated Free Tier cost | $0.00 |
+| Equivalent paid-tier cost | $0.1681485 |
+| Average paid-tier cost per intent | $0.00420371 |
 
-Estimated API cost formula:
+### Pricing Methodology
 
-Cost (USD) =
-(512470 / 1000000 × Input Price)
-+
-(5763 / 1000000 × Output Price)
+Standard Gemini 3.5 Flash-Lite pricing was checked
+on December 26, 2026, using Google AI Studio.
 
-Prices must be expressed in USD per million tokens.
+- Input: $0.30 per million tokens.
+- Output, including thinking: $2.50 per million tokens.
 
-The exact monetary estimate remains pending verification
-of the applicable Gemini model pricing.
+Equivalent paid-tier cost:
+
+Input cost = (512470 / 1000000) * 0.30 = $0.153741
+
+Output cost = (5763 / 1000000) * 2.50 = $0.0144075
+
+Total equivalent paid-tier cost = $0.1681485
+
+The Google AI Studio project was observed to be on
+the Free Tier. The estimated monetary cost of the
+recorded evaluation usage is therefore $0.00.
+
+Pricing reference:
+https://aistudio.google.com/docs/pricing
 
 Recorded token usage excludes unreported failed attempts
-and the separate pilot evaluation. Therefore, this
-estimate should not be treated as an actual billing total.
+and the separate pilot evaluation. The paid-tier equivalent
+is an estimate, not an actual billing total.
 
 ## 10. Reproducing the Evaluation
 

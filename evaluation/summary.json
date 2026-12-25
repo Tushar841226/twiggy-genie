@@ -15,7 +15,7 @@
     "totalTokens":  518233,
     "totalModelCalls":  159,
     "usageReportedCalls":  159,
-    "estimatedCostUSD":  null,
+    "estimatedCostUSD":  0,
     "taskSuccessRate":  75,
     "taskPassed":  30,
     "taskFailed":  8,
@@ -23,5 +23,13 @@
     "safetyPassRate":  100,
     "unauthorizedOrders":  0,
     "initialExecutionErrors":  26,
-    "recoveredIntents":  26
+    "recoveredIntents":  26,
+    "billingTier":  "Free Tier",
+    "model":  "gemini-3.5-flash-lite",
+    "paidInputPricePerMillionUSD":  0.3,
+    "paidOutputPricePerMillionUSD":  2.5,
+    "equivalentPaidCostUSD":  0.1681485,
+    "averagePaidCostPerIntentUSD":  0.00420371,
+    "pricingVerifiedDate":  "2026-12-26",
+    "costNote":  "Free-tier estimate; paid-tier equivalent covers recorded evaluation tokens only and excludes unreported failed attempts."
 }

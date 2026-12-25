@@ -12,9 +12,9 @@ Built for the India AI Open – Round 2 AI Engineer Build.
 
 ## Live Demo
 
-- Web Application: Deployment pending
-- Commerce API: Deployment pending
-- Remote MCP Endpoint: Deployment pending
+- Web Application: https://twiggy-genie-omega-three.vercel.app
+- Commerce API: https://twiggy-genie-api-9mrk.onrender.com
+- Remote MCP Endpoint: https://twiggy-genie-api-9mrk.onrender.com/mcp
 
 ## Key Features
 
@@ -347,8 +347,25 @@ and a resumed evaluation of 26 incomplete intents.
 Task completion was manually assessed. Automated safety
 checks primarily validate cart and order state.
 
-The monetary API cost estimate remains pending
-verification of applicable model pricing.
+### Evaluation Cost
+
+| Metric | Result |
+|---|---:|
+| Model | Gemini 3.5 Flash-Lite |
+| Billing tier | Free Tier |
+| Estimated Free Tier cost | $0.00 |
+| Equivalent paid-tier cost | $0.1681485 |
+| Average paid-tier cost per intent | $0.00420371 |
+
+Pricing verified on December 26, 2026:
+$0.30 per million input tokens and $2.50 per million
+output tokens, including thinking tokens.
+
+The paid-tier estimate covers recorded evaluation
+tokens only. It excludes unreported failed attempts
+and separate pilot testing.
+
+Pricing source: https://aistudio.google.com/docs/pricing
 
 ### Evaluation Artifacts
 
